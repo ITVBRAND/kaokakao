@@ -1,0 +1,64 @@
+/*!
+Theme Name: kaokakao
+Theme URI: https://kao-kakao.ru/
+Author: Kao Kakao
+Description: Минимальная тема для кастомной вёрстки.
+Version: 1.0.0
+Requires at least: 6.0
+Tested up to: 6.7
+Requires PHP: 7.4
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: kaokakao
+Tags: custom-logo, custom-menu, featured-images, translation-ready
+*/
+
+/* Минимальный сброс — основные стили в assets/css/main.css */
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	line-height: 1.5;
+}
+
+img {
+	max-width: 100%;
+	height: auto;
+	display: block;
+}
+
+a {
+	color: inherit;
+}
+
+.site {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+
+.site-main {
+	flex: 1;
+}
+
+.screen-reader-text {
+	clip: rect(1px, 1px, 1px, 1px);
+	position: absolute !important;
+	height: 1px;
+	width: 1px;
+	overflow: hidden;
+}
+
+.screen-reader-text:focus {
+	clip: auto;
+	position: static;
+	height: auto;
+	width: auto;
+	overflow: visible;
+}
