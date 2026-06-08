@@ -5,11 +5,16 @@
  * @package kaokakao
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 get_header();
 
-$is_product_search = isset( $_GET['post_type'] ) && 'product' === $_GET['post_type'];
+$is_product_search = 'product' === kaokakao_get_request_post_type();
+$search_page_class = $is_product_search ? 'container search-page search-page--products' : 'site-main search-page';
 ?>
-<main id="primary" class="<?php echo $is_product_search ? 'container search-page search-page--products' : 'site-main search-page'; ?>">
+<main id="primary" class="<?php echo esc_attr( $search_page_class ); ?>">
 	<?php if ( have_posts() ) : ?>
 		<header class="search-page__header">
 			<h1 class="search-page__title heading-h1 black">
@@ -36,7 +41,7 @@ $is_product_search = isset( $_GET['post_type'] ) && 'product' === $_GET['post_ty
 						}
 
 						$image_id  = $product->get_image_id();
-						$image_url = $image_id ? wp_get_attachment_image_url( $image_id, 'fill' ) : wc_placeholder_img_src();
+						$image_url = $image_id ? wp_get_attachment_image_url( $image_id, 'kaokakao-product-card' ) : wc_placeholder_img_src();
 
 						$product_terms = get_the_terms( get_the_ID(), 'product_cat' );
 						$category_name = ( ! empty( $product_terms ) && ! is_wp_error( $product_terms ) )
@@ -75,7 +80,7 @@ $is_product_search = isset( $_GET['post_type'] ) && 'product' === $_GET['post_ty
 								</h3>
 								<?php if ( $min_price > 0 ) : ?>
 									<p class="product-item__price subtitle terkot">
-										от <span><?php echo esc_html( wc_format_decimal( $min_price_display, wc_get_price_decimals() ) ); ?></span> ₽
+										<?php esc_html_e( 'от', 'kaokakao' ); ?> <span><?php echo esc_html( wc_format_decimal( $min_price_display, wc_get_price_decimals() ) ); ?></span> ₽
 									</p>
 								<?php endif; ?>
 							</div>

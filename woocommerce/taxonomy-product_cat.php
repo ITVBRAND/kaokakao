@@ -24,9 +24,11 @@ $product_categories = get_terms(
             <h1 class="catalog-title heading-h1 black">
                 <?php woocommerce_page_title(); ?>
             </h1>
-            <a href="<?php echo get_field('catalog_file', 'options'); ?>" target="_blank" class="btn button terkot-button download-button">
-                Скачать каталог pdf
+            <?php if ( kaokakao_acf_available() && kaokakao_get_acf( 'catalog_file', 'options', 'url' ) ) : ?>
+            <a href="<?php echo kaokakao_get_acf( 'catalog_file', 'options', 'url' ); ?>" target="_blank" rel="noopener noreferrer" class="btn button terkot-button download-button">
+                <?php esc_html_e( 'Скачать каталог pdf', 'kaokakao' ); ?>
             </a>
+            <?php endif; ?>
         </div>
 
         <?php
@@ -89,7 +91,7 @@ $product_categories = get_terms(
                         }
 
                         $image_id  = $product->get_image_id();
-                        $image_url = $image_id ? wp_get_attachment_image_url( $image_id, 'fill' ) : wc_placeholder_img_src();
+                        $image_url = $image_id ? wp_get_attachment_image_url( $image_id, 'kaokakao-product-card' ) : wc_placeholder_img_src();
 
                         $product_terms = get_the_terms( get_the_ID(), 'product_cat' );
                         $category_name = ( ! empty( $product_terms ) && ! is_wp_error( $product_terms ) )
@@ -109,6 +111,7 @@ $product_categories = get_terms(
                         ?>
                         <a href="<?php the_permalink(); ?>" class="product-item fade-up">
                             <div class="product-item__picture">
+                                <?php kaokakao_render_product_item_badges( $product ); ?>
                                 <img
                                     src="<?php echo esc_url( $image_url ); ?>"
                                     alt="<?php the_title_attribute(); ?>"
@@ -159,15 +162,17 @@ $product_categories = get_terms(
             <h1 class="catalog-title heading-h1 black">
                 <?php woocommerce_page_title(); ?>
             </h1>
-            <a href="<?php echo get_field('catalog_file', 'options'); ?>" target="_blank" class="btn button terkot-button download-button">
-                Скачать каталог pdf
+            <?php if ( kaokakao_acf_available() && kaokakao_get_acf( 'catalog_file', 'options', 'url' ) ) : ?>
+            <a href="<?php echo kaokakao_get_acf( 'catalog_file', 'options', 'url' ); ?>" target="_blank" rel="noopener noreferrer" class="btn button terkot-button download-button">
+                <?php esc_html_e( 'Скачать каталог pdf', 'kaokakao' ); ?>
             </a>
+            <?php endif; ?>
         </div>
-        <?php if( have_rows('group_banner', 'options') ): ?>
-            <?php while( have_rows('group_banner', 'options') ): the_row(); ?>
+        <?php if ( kaokakao_acf_available() && have_rows( 'group_banner', 'options' ) ) : ?>
+            <?php while ( have_rows( 'group_banner', 'options' ) ) : the_row(); ?>
                 <picture class="catalog-picture">
-                    <source srcset="<?php the_sub_field('catalog_banner_mob', 'options');?>" media="(max-width: 768px)">
-                    <img src="<?php the_sub_field('catalog_banner', 'options');?>" alt="catalog" class="catalog-image">
+                    <source srcset="<?php echo kaokakao_get_acf_sub( 'catalog_banner_mob', 'options', 'url' ); ?>" media="(max-width: 768px)">
+                    <img src="<?php echo kaokakao_get_acf_sub( 'catalog_banner', 'options', 'url' ); ?>" alt="<?php esc_attr_e( 'Каталог', 'kaokakao' ); ?>" class="catalog-image">
                 </picture>
             <?php endwhile; ?>
         <?php endif; ?>

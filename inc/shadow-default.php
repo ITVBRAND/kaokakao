@@ -1,26 +1,35 @@
 <?php
+/**
+ * Admin UI tweaks and WooCommerce style overrides.
+ *
+ * @package kaokakao
+ */
 
-function remove_admin_menus() {
-    // Скрывает пункт "Записи"
-    remove_menu_page( 'edit.php' );
-    
-    // Скрывает пункт "Медиафайлы"
-    remove_menu_page( 'upload.php' );
-    
-    // Скрывает пункт "Комментарии"
-    remove_menu_page( 'edit-comments.php' );
-    
-    // Скрывает пункт "Внешний вид"
-    remove_menu_page( 'themes.php' );
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
-add_action( 'admin_menu', 'remove_admin_menus' );
 
 /**
- * Страницы магазина с кастомной вёрсткой темы (архив, таксономии, карточка товара).
+ * Hide default admin menus for non-administrators.
+ */
+function kaokakao_remove_admin_menus() {
+	if ( current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
+	remove_menu_page( 'edit.php' );
+	remove_menu_page( 'upload.php' );
+	remove_menu_page( 'edit-comments.php' );
+	remove_menu_page( 'themes.php' );
+}
+add_action( 'admin_menu', 'kaokakao_remove_admin_menus' );
+
+/**
+ * Storefront pages with custom theme templates.
  *
  * @return bool
  */
-function is_woocommerce_theme_storefront() {
+function kaokakao_is_woocommerce_theme_storefront() {
 	if ( ! function_exists( 'is_woocommerce' ) ) {
 		return false;
 	}
@@ -29,7 +38,7 @@ function is_woocommerce_theme_storefront() {
 		return true;
 	}
 
-	if ( is_search() && isset( $_GET['post_type'] ) && $_GET['post_type'] === 'product' ) {
+	if ( is_search() && 'product' === kaokakao_get_request_post_type() ) {
 		return true;
 	}
 
@@ -37,25 +46,25 @@ function is_woocommerce_theme_storefront() {
 }
 
 /**
- * Отключаем встроенные стили WooCommerce на storefront-страницах.
+ * Disable WooCommerce default styles on storefront pages.
  *
- * @param array $styles Handles стилей WooCommerce.
+ * @param array $styles Style handles.
  * @return array
  */
-function disable_woocommerce_default_styles( $styles ) {
-	if ( is_woocommerce_theme_storefront() ) {
+function kaokakao_disable_woocommerce_default_styles( $styles ) {
+	if ( kaokakao_is_woocommerce_theme_storefront() ) {
 		return array();
 	}
 
 	return $styles;
 }
-add_filter( 'woocommerce_enqueue_styles', 'disable_woocommerce_default_styles' );
+add_filter( 'woocommerce_enqueue_styles', 'kaokakao_disable_woocommerce_default_styles' );
 
 /**
- * Снимаем оставшиеся стили WooCommerce (блоки, inline), если они подключились отдельно.
+ * Dequeue remaining WooCommerce styles on storefront pages.
  */
-function dequeue_woocommerce_default_styles() {
-	if ( ! is_woocommerce_theme_storefront() ) {
+function kaokakao_dequeue_woocommerce_default_styles() {
+	if ( ! kaokakao_is_woocommerce_theme_storefront() ) {
 		return;
 	}
 
@@ -73,4 +82,4 @@ function dequeue_woocommerce_default_styles() {
 		wp_deregister_style( $handle );
 	}
 }
-add_action( 'wp_enqueue_scripts', 'dequeue_woocommerce_default_styles', 99 );
+add_action( 'wp_enqueue_scripts', 'kaokakao_dequeue_woocommerce_default_styles', 99 );

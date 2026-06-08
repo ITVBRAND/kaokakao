@@ -1,25 +1,112 @@
 <?php
+/**
+ * Enqueue scripts and styles.
+ *
+ * @package kaokakao
+ */
 
-/* Подключение стилей/скриптов с версионированием по времени изменения файла */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
-function kaokakao_get_asset_version($relative_path) {
+/**
+ * Asset version by filemtime.
+ *
+ * @param string $relative_path Path relative to theme directory.
+ * @return int|string
+ */
+function kaokakao_get_asset_version( $relative_path ) {
 	$absolute = get_template_directory() . $relative_path;
 	if ( file_exists( $absolute ) ) {
 		return filemtime( $absolute );
 	}
+
 	return defined( 'KAOKAKAO_VERSION' ) ? KAOKAKAO_VERSION : '1.0.0';
 }
 
+/**
+ * Add crossorigin to external CDN scripts.
+ *
+ * @param string $tag    Script tag.
+ * @param string $handle Handle.
+ * @param string $src    Source URL.
+ * @return string
+ */
+function kaokakao_external_script_loader_tag( $tag, $handle, $src ) {
+	$external_handles = array(
+		'gsap-script',
+		'flip-script',
+		'swiper-script',
+		'fancybox-script',
+		'smartwidgets-script',
+	);
+
+	if ( in_array( $handle, $external_handles, true ) && false !== strpos( $src, '://' ) ) {
+		if ( false === strpos( $tag, 'crossorigin' ) ) {
+			$tag = str_replace( ' src=', ' crossorigin="anonymous" src=', $tag );
+		}
+	}
+
+	return $tag;
+}
+add_filter( 'script_loader_tag', 'kaokakao_external_script_loader_tag', 10, 3 );
+
+/**
+ * Enqueue GSAP.
+ */
 function kaokakao_enqueue_gsap() {
 	wp_enqueue_script(
 		'gsap-script',
 		'https://cdn.jsdelivr.net/npm/gsap@3.14.1/dist/gsap.min.js',
 		array(),
-		kaokakao_get_asset_version( '/assets/scripts/gsap.js' ),
+		'3.14.1',
 		true
 	);
 }
 
+/**
+ * Enqueue Fancybox.
+ */
+function kaokakao_enqueue_fancybox() {
+	wp_enqueue_style(
+		'fancybox-style',
+		'https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css',
+		array(),
+		'5.0.0'
+	);
+
+	wp_enqueue_script(
+		'fancybox-script',
+		'https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js',
+		array(),
+		'5.0.0',
+		true
+	);
+}
+
+/**
+ * Enqueue Swiper bundle (unified v12).
+ */
+function kaokakao_enqueue_swiper() {
+	wp_enqueue_style(
+		'swiper-style',
+		'https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css',
+		array(),
+		'12.0.0'
+	);
+
+	wp_enqueue_script(
+		'swiper-script',
+		'https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js',
+		array(),
+		'12.0.0',
+		true
+	);
+}
+
+/**
+ * Client logos section scripts.
+ */
 function kaokakao_enqueue_clients_section_scripts() {
 	kaokakao_enqueue_gsap();
 
@@ -51,13 +138,14 @@ function kaokakao_enqueue_clients_section_scripts() {
 		'apteka.svg',
 	);
 	$theme_uri = get_template_directory_uri();
+
 	wp_localize_script(
 		'infinityScroll-script',
 		'kaokakaoLogoScroll',
 		array(
 			'logos' => array_map(
 				static function ( $icon ) use ( $theme_uri ) {
-					return $theme_uri . '/assets/icons/' . $icon;
+					return esc_url( $theme_uri . '/assets/icons/' . $icon );
 				},
 				$logo_icons
 			),
@@ -65,18 +153,16 @@ function kaokakao_enqueue_clients_section_scripts() {
 	);
 }
 
-function enqueue_global_styles_and_scripts() {
-
-    /*styles*/
-
+/**
+ * Global styles and scripts.
+ */
+function kaokakao_enqueue_global_styles_and_scripts() {
 	wp_enqueue_style(
 		'global-styles',
 		get_template_directory_uri() . '/assets/styles/global.css',
 		array(),
 		kaokakao_get_asset_version( '/assets/styles/global.css' )
 	);
-
-    /*scripts*/
 
 	wp_enqueue_script(
 		'header-script',
@@ -86,21 +172,23 @@ function enqueue_global_styles_and_scripts() {
 		true
 	);
 
-	wp_enqueue_script(
-		'animation-script',
-		get_template_directory_uri() . '/assets/scripts/animation.js',
-		array(),
-		kaokakao_get_asset_version( '/assets/scripts/animation.js' ),
-		true
-	);
+	if ( kaokakao_needs_animation_scripts() ) {
+		wp_enqueue_script(
+			'animation-script',
+			get_template_directory_uri() . '/assets/scripts/animation.js',
+			array(),
+			kaokakao_get_asset_version( '/assets/scripts/animation.js' ),
+			true
+		);
 
-	wp_enqueue_script(
-		'textWalker-script',
-		get_template_directory_uri() . '/assets/scripts/textWalker.js',
-		array(),
-		kaokakao_get_asset_version( '/assets/scripts/textWalker.js' ),
-		true
-	);
+		wp_enqueue_script(
+			'textWalker-script',
+			get_template_directory_uri() . '/assets/scripts/textWalker.js',
+			array(),
+			kaokakao_get_asset_version( '/assets/scripts/textWalker.js' ),
+			true
+		);
+	}
 
 	wp_enqueue_script(
 		'searchAutocomplete-script',
@@ -142,39 +230,21 @@ function enqueue_global_styles_and_scripts() {
 			'nonce'   => wp_create_nonce( 'kaokakao_form_nonce' ),
 		)
 	);
-
 }
+add_action( 'wp_enqueue_scripts', 'kaokakao_enqueue_global_styles_and_scripts' );
 
-//Основные стили и скрипты для страниц
-function enqueue_styles_for_templates() {
-
-    // Главная
-	if (is_page_template('templates/page-main.php')) {
-
-		/*styles*/
-
-		wp_enqueue_style(
-			'swiper-style',
-			'https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css',
-			array(),
-			kaokakao_get_asset_version( '/assets/styles/swiper.css' )
-		);
+/**
+ * Template-specific assets.
+ */
+function kaokakao_enqueue_styles_for_templates() {
+	if ( is_page_template( 'templates/page-main.php' ) ) {
+		kaokakao_enqueue_swiper();
 
 		wp_enqueue_style(
 			'home-style',
 			get_template_directory_uri() . '/assets/styles/home.css',
-			array(),
+			array( 'swiper-style' ),
 			kaokakao_get_asset_version( '/assets/styles/home.css' )
-		);
-
-		/*scripts*/
-
-		wp_enqueue_script(
-			'swiper-script',
-			'https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js',
-			array(),
-			kaokakao_get_asset_version( '/assets/scripts/swiper.js' ),
-			true
 		);
 
 		wp_enqueue_script(
@@ -185,10 +255,12 @@ function enqueue_styles_for_templates() {
 			true
 		);
 
+		kaokakao_enqueue_fancybox();
+
 		wp_enqueue_script(
 			'sertSwiper-script',
 			get_template_directory_uri() . '/assets/scripts/sertSwiper.js',
-			array( 'swiper-script' ),
+			array( 'swiper-script', 'fancybox-script' ),
 			kaokakao_get_asset_version( '/assets/scripts/sertSwiper.js' ),
 			true
 		);
@@ -210,79 +282,60 @@ function enqueue_styles_for_templates() {
 		);
 
 		kaokakao_enqueue_clients_section_scripts();
-
 	}
 
-	// О компании
-	if (is_page_template('templates/page-about.php')) {
-
-		/*styles*/
-
-		wp_enqueue_style(
-			'swiper-style',
-			'https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css',
-			array(),
-			kaokakao_get_asset_version( '/assets/styles/swiper.css' )
-		);
+	if ( is_page_template( 'templates/page-about.php' ) ) {
+		kaokakao_enqueue_swiper();
 
 		wp_enqueue_style(
 			'about-style',
 			get_template_directory_uri() . '/assets/styles/about.css',
-			array(),
+			array( 'swiper-style' ),
 			kaokakao_get_asset_version( '/assets/styles/about.css' )
 		);
-
-		/*scripts*/
 
 		kaokakao_enqueue_gsap();
 
 		wp_enqueue_script(
 			'flip-script',
 			'https://cdn.jsdelivr.net/npm/gsap@3.14.1/dist/Flip.min.js',
-			array(),
-			kaokakao_get_asset_version( '/assets/scripts/flip.js' ),
+			array( 'gsap-script' ),
+			'3.14.1',
 			true
 		);
 
-		wp_enqueue_script(
-			'swiper-script',
-			'https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js',
-			array(),
-			kaokakao_get_asset_version( '/assets/scripts/swiper.js' ),
-			true
-		);
+		kaokakao_enqueue_fancybox();
 
 		wp_enqueue_script(
 			'sertSwiper-script',
 			get_template_directory_uri() . '/assets/scripts/sertSwiper.js',
-			array( 'swiper-script' ),
+			array( 'swiper-script', 'fancybox-script' ),
 			kaokakao_get_asset_version( '/assets/scripts/sertSwiper.js' ),
 			true
 		);
 
 		kaokakao_enqueue_clients_section_scripts();
-
 	}
 
-	// Партнерам
-	if (is_page_template('templates/page-partners.php')) {
-
-		/*styles*/
-
+	if ( is_page_template( 'templates/page-partners.php' ) ) {
 		wp_enqueue_style(
 			'partners-style',
 			get_template_directory_uri() . '/assets/styles/partners.css',
 			array(),
 			kaokakao_get_asset_version( '/assets/styles/partners.css' )
 		);
-
 	}
 
-	// Блог
-	if (is_archive('blog')) {
+	if ( is_page_template( 'templates/page-payment.php' ) ) {
+		wp_enqueue_style(
+			'payment-style',
+			get_template_directory_uri() . '/assets/styles/payment.css',
+			array(),
+			kaokakao_get_asset_version( '/assets/styles/payment.css' )
+		);
+	}
 
-		/*styles*/
-
+	if ( is_archive( 'blog' ) ) {
 		wp_enqueue_style(
 			'blog-style',
 			get_template_directory_uri() . '/assets/styles/archive-case.css',
@@ -290,36 +343,27 @@ function enqueue_styles_for_templates() {
 			kaokakao_get_asset_version( '/assets/styles/archive-case.css' )
 		);
 
-		/*scripts*/
-
 		wp_enqueue_script(
 			'smartwidgets-script',
 			'https://res.smartwidgets.ru/app.js',
 			array(),
-			kaokakao_get_asset_version( '/assets/scripts/smartwidgets.js' ),
+			null,
 			true
 		);
-
 	}
 
-	// Пост
-	if (is_singular('blog')) {
-
-		/*styles*/
-
+	if ( is_singular( 'blog' ) ) {
 		wp_enqueue_style(
 			'blog-style',
 			get_template_directory_uri() . '/assets/styles/single-case.css',
 			array(),
 			kaokakao_get_asset_version( '/assets/styles/single-case.css' )
 		);
-
 	}
 
-	// Магазин и поиск товаров
 	if ( ( function_exists( 'is_shop' ) && is_shop() )
 		|| ( function_exists( 'is_product_category' ) && is_product_category() )
-		|| ( is_search() && isset( $_GET['post_type'] ) && 'product' === $_GET['post_type'] )
+		|| ( is_search() && 'product' === kaokakao_get_request_post_type() )
 	) {
 		wp_enqueue_style(
 			'archive-product',
@@ -329,7 +373,6 @@ function enqueue_styles_for_templates() {
 		);
 	}
 
-	// Страница результатов поиска
 	if ( is_search() ) {
 		wp_enqueue_style(
 			'search-style',
@@ -339,14 +382,10 @@ function enqueue_styles_for_templates() {
 		);
 	}
 
-	// Продукт
-	if ( function_exists('is_product') && is_product() ) {
+	if ( function_exists( 'is_product' ) && is_product() ) {
+		kaokakao_enqueue_swiper();
 
-		wp_enqueue_style('swiper-style-product', 'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css', [], null);
-		wp_enqueue_script('swiper-product', 'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js', [], null, true);
-
-		wp_enqueue_style('fancybox-style-product', 'https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox/fancybox.css', [], null);
-		wp_enqueue_script('fancybox-product', 'https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox/fancybox.umd.js', [], null, true);
+		kaokakao_enqueue_fancybox();
 
 		wp_enqueue_style(
 			'archive-product-style',
@@ -354,11 +393,21 @@ function enqueue_styles_for_templates() {
 			array(),
 			kaokakao_get_asset_version( '/assets/styles/archive-product.css' )
 		);
-		wp_enqueue_style('product-style', get_template_directory_uri() . '/assets/styles/single-product.css', ['archive-product-style'], kaokakao_get_asset_version('/styles/single-product.css'));
-		wp_enqueue_script('singleProduct-js', get_template_directory_uri() . '/assets/scripts/singleProduct.js', ['swiper-product','fancybox-product'], kaokakao_get_asset_version('/scripts/singleProduct.js'), true);
+
+		wp_enqueue_style(
+			'product-style',
+			get_template_directory_uri() . '/assets/styles/single-product.css',
+			array( 'archive-product-style', 'swiper-style', 'fancybox-style' ),
+			kaokakao_get_asset_version( '/assets/styles/single-product.css' )
+		);
+
+		wp_enqueue_script(
+			'singleProduct-js',
+			get_template_directory_uri() . '/assets/scripts/singleProduct.js',
+			array( 'swiper-script', 'fancybox-script' ),
+			kaokakao_get_asset_version( '/assets/scripts/singleProduct.js' ),
+			true
+		);
 	}
-
 }
-
-add_action( 'wp_enqueue_scripts', 'enqueue_global_styles_and_scripts' );
-add_action( 'wp_enqueue_scripts', 'enqueue_styles_for_templates' );
+add_action( 'wp_enqueue_scripts', 'kaokakao_enqueue_styles_for_templates' );

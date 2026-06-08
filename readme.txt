@@ -17,5 +17,6 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 == Installation ==
 
 1. Загрузите папку темы в wp-content/themes/
-2. Активируйте в админке WordPress
-3. Настройте меню и логотип
+2. Активируйте плагин kaokakao-core в wp-content/plugins/
+3. Активируйте тему в админке WordPress
+4. Настройте меню и логотип

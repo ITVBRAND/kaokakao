@@ -5,10 +5,25 @@
  * @package kaokakao
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if ( ! defined( 'KAOKAKAO_VERSION' ) ) {
 	define( 'KAOKAKAO_VERSION', '1.0.0' );
 }
 
+require_once get_template_directory() . '/inc/helpers.php';
+require_once get_template_directory() . '/inc/setup.php';
+require_once get_template_directory() . '/inc/shadow-default.php';
+require_once get_template_directory() . '/inc/enqueue.php';
+require_once get_template_directory() . '/inc/search.php';
+require_once get_template_directory() . '/inc/form.php';
+require_once get_template_directory() . '/inc/woocommerce-helpers.php';
+
+/**
+ * Theme setup.
+ */
 function kaokakao_setup() {
 	load_theme_textdomain( 'kaokakao', get_template_directory() . '/languages' );
 
@@ -45,12 +60,23 @@ function kaokakao_setup() {
 add_action( 'after_setup_theme', 'kaokakao_setup' );
 
 /**
- * woocommerce
+ * WooCommerce theme support.
  */
-function woocommerce_support() {
-    add_theme_support( 'woocommerce' );
+function kaokakao_woocommerce_support() {
+	add_theme_support( 'woocommerce' );
 }
-add_action( 'after_setup_theme', 'woocommerce_support' );
+add_action( 'after_setup_theme', 'kaokakao_woocommerce_support' );
+
+/**
+ * Flush rewrite rules after theme switch when core plugin is active.
+ */
+function kaokakao_after_switch_theme() {
+	if ( function_exists( 'kaokakao_register_blog_rewrite_rules' ) ) {
+		kaokakao_register_blog_rewrite_rules();
+		flush_rewrite_rules();
+	}
+}
+add_action( 'after_switch_theme', 'kaokakao_after_switch_theme' );
 
 /**
  * Приводит значение атрибута вариации к value опции <select> (slug, а не название терма).
@@ -124,32 +150,3 @@ function kaokakao_find_variation_id_for_option( $available_variations, $attribut
 
 	return 0;
 }
-
-/**
- * Remove default admin menus.
- */
-require_once get_template_directory() . '/inc/shadow-default.php';
-
-/**
- * Enqueue scripts and styles.
- */
-
-require_once get_template_directory() . '/inc/enqueue.php';
-
-/**
- * Blog
- */
-
-require_once get_template_directory() . '/inc/blog.php';
-
-/**
- * Search
- */
-
-require_once get_template_directory() . '/inc/search.php';
-
-/**
- * Global contact form
- */
-
-require_once get_template_directory() . '/inc/form.php';

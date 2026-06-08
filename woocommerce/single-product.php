@@ -64,7 +64,7 @@
                             <span class="product__slider-badge caption black"><?php echo esc_html( $slider_sale_badge ); ?></span>
                         <?php endif; ?>
                         <?php if ( $slider_is_hit ) : ?>
-                            <span class="product__slider-badge caption black">Хит</span>
+                            <span class="product__slider-badge caption black"><?php esc_html_e( 'Хит', 'kaokakao' ); ?></span>
                         <?php endif; ?>
                     </div>
                 <?php endif; ?>
@@ -141,7 +141,7 @@
 
                 if ( $product instanceof WC_Product && $product->is_type( 'variable' ) ) {
                     $default_attributes   = $product->get_default_attributes();
-                    $available_variations = $product->get_available_variations();
+                    $available_variations = kaokakao_get_cached_available_variations( $product );
 
                     // Найти вариацию, совпадающую с дефолтными атрибутами
                     if ( ! empty( $available_variations ) ) {
@@ -557,7 +557,7 @@ if ( $popular_products->have_posts() ) :
                     }
 
                     $image_id  = $popular_product->get_image_id();
-                    $image_url = $image_id ? wp_get_attachment_image_url( $image_id, 'fill' ) : wc_placeholder_img_src();
+                    $image_url = $image_id ? wp_get_attachment_image_url( $image_id, 'kaokakao-product-card' ) : wc_placeholder_img_src();
 
                     $popular_terms = get_the_terms( get_the_ID(), 'product_cat' );
                     $category_name = ( ! empty( $popular_terms ) && ! is_wp_error( $popular_terms ) )
@@ -575,30 +575,10 @@ if ( $popular_products->have_posts() ) :
                         array( 'price' => $min_price )
                     );
 
-                    $sale_badge = '';
-                    if ( $popular_product->is_on_sale() ) {
-                        $regular_price_popular = (float) $popular_product->get_regular_price();
-                        $sale_price_popular    = (float) $popular_product->get_sale_price();
-
-                        if ( $popular_product->is_type( 'variable' ) ) {
-                            $regular_price_popular = (float) $popular_product->get_variation_regular_price( 'min', true );
-                            $sale_price_popular    = (float) $popular_product->get_variation_sale_price( 'min', true );
-                        }
-
-                        if ( $regular_price_popular > 0 && $sale_price_popular > 0 && $sale_price_popular < $regular_price_popular ) {
-                            $sale_badge = (string) round( ( ( $regular_price_popular - $sale_price_popular ) / $regular_price_popular ) * 100 ) . '%';
-                        }
-                    }
                     ?>
                     <a href="<?php the_permalink(); ?>" class="product-item fade-up">
                         <div class="product-item__picture">
-                            <?php if ( $sale_badge ) : ?>
-                                <div class="product-item__tabs">
-                                    <div class="product-item__tab black caption">
-                                        <?php echo esc_html( $sale_badge ); ?>
-                                    </div>
-                                </div>
-                            <?php endif; ?>
+                            <?php kaokakao_render_product_item_badges( $popular_product ); ?>
                             <img
                                 src="<?php echo esc_url( $image_url ); ?>"
                                 alt="<?php the_title_attribute(); ?>"

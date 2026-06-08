@@ -222,6 +222,14 @@
     background-color: var(--clr-dark-green);
 }
 
+.swiper-button-next .swiper-navigation-icon {
+    display: none !important;
+}
+
+.swiper-button-prev .swiper-navigation-icon {
+    display: none !important;
+}
+
 .product__slider-nav .swiper-button-next:after,
 .product__slider-nav .swiper-button-prev:after {
     content: '';

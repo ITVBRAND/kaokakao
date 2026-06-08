@@ -10,23 +10,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Типы записей для общего поиска по сайту (без товаров).
+ * Post types for site search (without products).
  *
  * @return array
  */
 function kaokakao_get_site_search_post_types() {
-	return array( 'page', 'blog' );
+	return apply_filters( 'kaokakao_site_search_post_types', array( 'page', 'blog' ) );
 }
 
 /**
- * Расширяем поиск: страницы, блог или товары (при post_type=product).
+ * Extend search query post types.
+ *
+ * @param WP_Query $query Query.
  */
 function kaokakao_extend_search( $query ) {
 	if ( is_admin() || ! $query->is_main_query() || ! $query->is_search() ) {
 		return;
 	}
 
-	if ( isset( $_GET['post_type'] ) && 'product' === $_GET['post_type'] ) {
+	if ( 'product' === kaokakao_get_request_post_type() ) {
 		$query->set( 'post_type', 'product' );
 		return;
 	}
@@ -36,7 +38,11 @@ function kaokakao_extend_search( $query ) {
 add_action( 'pre_get_posts', 'kaokakao_extend_search' );
 
 /**
- * Ищем по заголовку, excerpt и содержимому.
+ * Search in title, excerpt and content.
+ *
+ * @param string   $where    WHERE clause.
+ * @param WP_Query $wp_query Query.
+ * @return string
  */
 function kaokakao_search_excerpt( $where, $wp_query ) {
 	global $wpdb;
@@ -59,26 +65,23 @@ function kaokakao_search_excerpt( $where, $wp_query ) {
 add_filter( 'posts_where', 'kaokakao_search_excerpt', 10, 2 );
 
 /**
- * Подпись типа записи для результатов поиска.
+ * Post type label for search results.
  *
- * @param string $post_type Тип записи.
+ * @param string $post_type Post type.
  * @return string
  */
 function kaokakao_get_search_post_type_label( $post_type ) {
-	switch ( $post_type ) {
-		case 'page':
-			return 'Страница';
-		case 'blog':
-			return 'Новость';
-		case 'product':
-			return 'Товар';
-		default:
-			return '';
-	}
+	$labels = array(
+		'page'    => __( 'Страница', 'kaokakao' ),
+		'blog'    => __( 'Новость', 'kaokakao' ),
+		'product' => __( 'Товар', 'kaokakao' ),
+	);
+
+	return isset( $labels[ $post_type ] ) ? $labels[ $post_type ] : '';
 }
 
 /**
- * AJAX-автодополнение поиска.
+ * AJAX search autocomplete.
  */
 function kaokakao_ajax_search() {
 	check_ajax_referer( 'kaokakao_search_nonce', 'nonce' );
@@ -87,7 +90,7 @@ function kaokakao_ajax_search() {
 	$context     = isset( $_POST['context'] ) ? sanitize_key( wp_unslash( $_POST['context'] ) ) : 'site';
 
 	if ( empty( $search_term ) || strlen( $search_term ) < 2 ) {
-		wp_send_json_error( array( 'message' => 'Минимум 2 символа' ) );
+		wp_send_json_error( array( 'message' => __( 'Минимум 2 символа', 'kaokakao' ) ) );
 	}
 
 	$post_types = ( 'product' === $context ) ? array( 'product' ) : kaokakao_get_site_search_post_types();

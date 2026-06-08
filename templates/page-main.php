@@ -55,199 +55,91 @@
         </div>
     </div>
 
+    <?php
+    $hit_products = function_exists( 'wc_get_products' )
+        ? wc_get_products(
+            array(
+                'featured' => true,
+                'status'   => 'publish',
+                'limit'    => -1,
+                'orderby'  => 'menu_order',
+                'order'    => 'ASC',
+            )
+        )
+        : array();
+
+    $shop_page_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : '';
+    ?>
     <section class="product-section section">
         <h2 class="product-section__title heading-h2 black fade-up">
             Шокалад с логотипом
         </h2>
+        <?php if ( ! empty( $hit_products ) ) : ?>
         <div class="product-list">
-            <a href="#" class="product-item fade-up">
-                <div class="product-item__picture">
-                    <div class="product-item__tabs">
-                        <div class="product-item__tab black caption">
-                            50%
-                        </div>
-                        <div class="product-item__tab black caption">
-                            Хит
-                        </div>
+            <?php foreach ( $hit_products as $hit_product ) : ?>
+                <?php
+                if ( ! $hit_product instanceof WC_Product ) {
+                    continue;
+                }
+
+                $product_id    = $hit_product->get_id();
+                $image_id      = $hit_product->get_image_id();
+                $image_url     = $image_id ? wp_get_attachment_image_url( $image_id, 'kaokakao-product-card' ) : wc_placeholder_img_src();
+                $product_terms = get_the_terms( $product_id, 'product_cat' );
+                $category_name = ( ! empty( $product_terms ) && ! is_wp_error( $product_terms ) )
+                    ? $product_terms[0]->name
+                    : '';
+
+                if ( $hit_product->is_type( 'variable' ) ) {
+                    $min_price = (float) $hit_product->get_variation_price( 'min', true );
+                } else {
+                    $min_price = (float) $hit_product->get_price();
+                }
+
+                $min_price_display = wc_get_price_to_display(
+                    $hit_product,
+                    array( 'price' => $min_price )
+                );
+                ?>
+                <a href="<?php echo esc_url( get_permalink( $product_id ) ); ?>" class="product-item fade-up">
+                    <div class="product-item__picture">
+                        <?php kaokakao_render_product_item_badges( $hit_product ); ?>
+                        <img
+                            src="<?php echo esc_url( $image_url ); ?>"
+                            alt="<?php echo esc_attr( $hit_product->get_name() ); ?>"
+                            class="product-item__image"
+                            loading="lazy"
+                            decoding="async"
+                        >
                     </div>
-                    <img src="<?php echo get_template_directory_uri(); ?>/assets/images/product_example.jpg" alt="product" class="product-item__image">
-                </div>
-                <div class="product-article">
-                    <p class="product-article__cat caption black">
-                        Категория шоколада
-                    </p>
-                    <h3 class="product-title black heading-h6">
-                        Шоколад 5гр.
-                    </h3>
-                </div>
-                <div class="product-price">
-                    <p class="product-price__primary subtitle terkot">
-                        от <span>5.5</span> ₽
-                    </p>
-                </div>
-            </a>
-            <a href="#" class="product-item fade-up">
-                <div class="product-item__picture">
-                    <div class="product-item__tabs">
-                        <div class="product-item__tab black caption">
-                            50%
-                        </div>
-                        <div class="product-item__tab black caption">
-                            Хит
-                        </div>
+                    <div class="product-article">
+                        <?php if ( $category_name ) : ?>
+                            <p class="product-article__cat caption black">
+                                <?php echo esc_html( $category_name ); ?>
+                            </p>
+                        <?php endif; ?>
+                        <h3 class="product-title black heading-h6">
+                            <?php echo esc_html( $hit_product->get_name() ); ?>
+                        </h3>
                     </div>
-                    <img src="<?php echo get_template_directory_uri(); ?>/assets/images/product_example.jpg" alt="product" class="product-item__image">
-                </div>
-                <div class="product-article">
-                    <p class="product-article__cat caption black">
-                        Категория шоколада
-                    </p>
-                    <h3 class="product-title black heading-h6">
-                        Шоколад 5гр.
-                    </h3>
-                </div>
-                <div class="product-price">
-                    <p class="product-price__primary subtitle terkot">
-                        от <span>5.5</span> ₽
-                    </p>
-                </div>
-            </a>
-            <a href="#" class="product-item fade-up">
-                <div class="product-item__picture">
-                    <div class="product-item__tabs">
+                    <?php if ( $min_price > 0 ) : ?>
+                    <div class="product-price">
+                        <p class="product-price__primary subtitle terkot">
+                            <?php esc_html_e( 'от', 'kaokakao' ); ?> <span><?php echo esc_html( wc_format_decimal( $min_price_display, wc_get_price_decimals() ) ); ?></span> ₽
+                        </p>
                     </div>
-                    <img src="<?php echo get_template_directory_uri(); ?>/assets/images/product_example.jpg" alt="product" class="product-item__image">
-                </div>
-                <div class="product-article">
-                    <p class="product-article__cat caption black">
-                        Категория шоколада
-                    </p>
-                    <h3 class="product-title black heading-h6">
-                        Шоколад 5гр.
-                    </h3>
-                </div>
-                <div class="product-price">
-                    <p class="product-price__primary subtitle terkot">
-                        от <span>5.5</span> ₽
-                    </p>
-                </div>
-            </a>
-            <a href="#" class="product-item fade-up">
-                <div class="product-item__picture">
-                    <div class="product-item__tabs">
-                        <div class="product-item__tab black caption">
-                            Хит
-                        </div>
-                    </div>
-                    <img src="<?php echo get_template_directory_uri(); ?>/assets/images/product_example.jpg" alt="product" class="product-item__image">
-                </div>
-                <div class="product-article">
-                    <p class="product-article__cat caption black">
-                        Категория шоколада
-                    </p>
-                    <h3 class="product-title black heading-h6">
-                        Шоколад 5гр.
-                    </h3>
-                </div>
-                <div class="product-price">
-                    <p class="product-price__primary subtitle terkot">
-                        от <span>5.5</span> ₽
-                    </p>
-                </div>
-            </a>
-            <a href="#" class="product-item fade-up">
-                <div class="product-item__picture">
-                    <div class="product-item__tabs">
-                        <div class="product-item__tab black caption">
-                            50%
-                        </div>
-                    </div>
-                    <img src="<?php echo get_template_directory_uri(); ?>/assets/images/product_example.jpg" alt="product" class="product-item__image">
-                </div>
-                <div class="product-article">
-                    <p class="product-article__cat caption black">
-                        Категория шоколада
-                    </p>
-                    <h3 class="product-title black heading-h6">
-                        Шоколад 5гр.
-                    </h3>
-                </div>
-                <div class="product-price">
-                    <p class="product-price__primary subtitle terkot">
-                        от <span>5.5</span> ₽
-                    </p>
-                </div>
-            </a>
-            <a href="#" class="product-item fade-up">
-                <div class="product-item__picture">
-                    <div class="product-item__tabs">
-                    </div>
-                    <img src="<?php echo get_template_directory_uri(); ?>/assets/images/product_example.jpg" alt="product" class="product-item__image">
-                </div>
-                <div class="product-article">
-                    <p class="product-article__cat caption black">
-                        Категория шоколада
-                    </p>
-                    <h3 class="product-title black heading-h6">
-                        Шоколад 5гр.
-                    </h3>
-                </div>
-                <div class="product-price">
-                    <p class="product-price__primary subtitle terkot">
-                        от <span>5.5</span> ₽
-                    </p>
-                </div>
-            </a>
-            <a href="#" class="product-item fade-up">
-                <div class="product-item__picture">
-                    <div class="product-item__tabs">
-                        <div class="product-item__tab black caption">
-                            50%
-                        </div>
-                        <div class="product-item__tab black caption">
-                            Хит
-                        </div>
-                    </div>
-                    <img src="<?php echo get_template_directory_uri(); ?>/assets/images/product_example.jpg" alt="product" class="product-item__image">
-                </div>
-                <div class="product-article">
-                    <p class="product-article__cat caption black">
-                        Категория шоколада
-                    </p>
-                    <h3 class="product-title black heading-h6">
-                        Шоколад 5гр.
-                    </h3>
-                </div>
-                <div class="product-price">
-                    <p class="product-price__primary subtitle terkot">
-                        от <span>5.5</span> ₽
-                    </p>
-                </div>
-            </a>
-            <a href="#" class="product-item fade-up">
-                <div class="product-item__picture">
-                    <div class="product-item__tabs">
-                    </div>
-                    <img src="<?php echo get_template_directory_uri(); ?>/assets/images/product_example.jpg" alt="product" class="product-item__image">
-                </div>
-                <div class="product-article">
-                    <p class="product-article__cat caption black">
-                        Категория шоколада
-                    </p>
-                    <h3 class="product-title black heading-h6">
-                        Шоколад 5гр.
-                    </h3>
-                </div>
-                <div class="product-price">
-                    <p class="product-price__primary subtitle terkot">
-                        от <span>5.5</span> ₽
-                    </p>
-                </div>
-            </a>
+                    <?php endif; ?>
+                </a>
+            <?php endforeach; ?>
         </div>
+        <?php endif; ?>
+        <?php if ( $shop_page_url ) : ?>
         <div class="product-wrap">
-            <a href="#" class="btn button terkot-button">Смотреть все товары</a>
+            <a href="<?php echo esc_url( $shop_page_url ); ?>" class="btn button terkot-button">
+                <?php esc_html_e( 'Смотреть все товары', 'kaokakao' ); ?>
+            </a>
         </div>
+        <?php endif; ?>
     </section>
 
     <section class="section start_pack-section">
@@ -294,7 +186,7 @@
         </div>
     </section>
 
-    <section class="section offer-section">
+    <!-- <section class="section offer-section">
         <h2 class="offer-section__title heading-h2 black fade-up">
             Специальные предложения
         </h2>
@@ -328,7 +220,7 @@
                 </div>
             </div>
         </div>
-    </section>
+    </section> -->
 
     <section class="section about-section">
         <div class="about-wrap">
@@ -394,7 +286,7 @@
                     <p class="offer-item__text body black">
                         Получите в подарок до 100 брендированных шоколадок при заказе от 2000 рублей
                     </p>
-                    <a href="#" class="btn button terkot-button offer-item__btn">Подробнее</a>
+                    <a href="/deadline" class="btn button terkot-button offer-item__btn">Подробнее</a>
                 </div>
             </div>
             <div class="offer-item fade-up">
@@ -408,7 +300,7 @@
                     <p class="offer-item__text body black">
                         Получите в подарок до 100 брендированных шоколадок при заказе от 2000 рублей
                     </p>
-                    <a href="#" class="btn button terkot-button offer-item__btn">Подробнее</a>
+                    <a href="/deadline/payment/" class="btn button terkot-button offer-item__btn">Подробнее</a>
                 </div>
             </div>
             <div class="offer-item fade-up">
@@ -422,7 +314,7 @@
                     <p class="offer-item__text body black">
                         Получите в подарок до 100 брендированных шоколадок при заказе от 2000 рублей
                     </p>
-                    <a href="#" class="btn button terkot-button offer-item__btn">Подробнее</a>
+                    <a href="/deadline/delivery/" class="btn button terkot-button offer-item__btn">Подробнее</a>
                 </div>
             </div>
         </div>
@@ -478,7 +370,7 @@
                 while ($blog_posts_query->have_posts()) :
                     $blog_posts_query->the_post();
 
-                    $thumbnail_url = get_the_post_thumbnail_url(get_the_ID(), 'full');
+                    $thumbnail_url = get_the_post_thumbnail_url(get_the_ID(), 'kaokakao-blog-card');
                     if (!$thumbnail_url) {
                         $thumbnail_url = $blog_default_image;
                     }

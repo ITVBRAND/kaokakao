@@ -13,10 +13,10 @@ $policy_url = home_url( '/policy/' );
     <div class="cta-wrap">
         <iframe
             class="cta-map"
-            src="https://yandex.ru/map-widget/v1/?ll=39.737184%2C47.241371&mode=search&oid=1314610946&ol=biz&z=16" 
-            allowfullscreen="true" 
-        ">
-        </iframe>
+            src="https://yandex.ru/map-widget/v1/?ll=39.737184%2C47.241371&mode=search&oid=1314610946&ol=biz&z=16"
+            allowfullscreen="true"
+            title="<?php esc_attr_e( 'Карта', 'kaokakao' ); ?>"
+        ></iframe>
         <div class="cta-content">
             <article class="cta-article">
                 <h2 class="cta-title heading-h3 white fade-up">

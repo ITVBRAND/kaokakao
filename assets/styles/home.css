@@ -714,12 +714,19 @@
 }
 
 .sert-slide {
-    background: var(--clr-light-gray);
     border-radius: 1rem;
     overflow: hidden;
+
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+}
+
+.sert-slide a {
+    display: block;
+    width: 100%;
+    cursor: zoom-in;
 }
 
 .sert-slide img {

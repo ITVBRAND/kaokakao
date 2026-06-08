@@ -52,7 +52,7 @@
             if (have_posts()) :
             while (have_posts()) : the_post();
                 // Получаем миниатюру или используем дефолтную
-                $thumbnail_url = get_the_post_thumbnail_url(get_the_ID(), 'full');
+                $thumbnail_url = get_the_post_thumbnail_url(get_the_ID(), 'kaokakao-blog-card');
                 if (!$thumbnail_url) {
                     $thumbnail_url = get_template_directory_uri() . '/assets/images/default_slider_img_pc.png';
                 }
