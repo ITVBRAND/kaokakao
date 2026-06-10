@@ -5,7 +5,7 @@
 }
 
 .product-page__header {
-    padding: calc(120 / 1440 * 100vw) 0 calc(32 / 1440 * 100vw);
+    padding: calc(60 / 1440 * 100vw) 0 calc(32 / 1440 * 100vw);
     margin-bottom: calc(40 / 1440 * 100vw);
 
     display: flex;
@@ -561,7 +561,7 @@
 @media screen and (max-width: 1024px) {
 
     .product-page__header {
-        padding: 100px 0 24px;
+        padding: 60px 0 24px;
         gap: 20px;
     }
 
@@ -674,7 +674,7 @@
 @media screen and (max-width: 768px) {
 
     .product-page__header {
-        padding-top: 80px;
+        padding-top: 60px;
         padding-bottom: 16px;
     }
 

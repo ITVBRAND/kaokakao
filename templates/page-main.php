@@ -235,7 +235,7 @@
                 <p class="about-text body black fade-up">
                     Шоколад c логотипом для вашей компании. Сделано по ГОСТу, сертификаты качества. Любой дизайн по Вашим пожеланиям. Шоколад без добавок и пальмового масла. Любые форматы шоколадных наборов
                 </p>
-                <a href="#" class="btn button terkot-button about-btn">Подробнее</a>
+                <a href="/about" class="btn button terkot-button about-btn">Подробнее</a>
             </article>
         </div>
     </section>

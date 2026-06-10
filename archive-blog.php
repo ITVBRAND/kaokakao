@@ -124,4 +124,4 @@
 </main>
 
 <?php get_footer(); ?>
-
+<script src="https://res.smartwidgets.ru/app.js" async></script>
