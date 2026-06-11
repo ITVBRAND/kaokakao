@@ -18,17 +18,17 @@
         </div>
 
         <?php
-        get_template_part(
-            'template-parts/search',
-            'form',
-            array(
-                'placeholder'       => 'Поиск по каталогу',
-                'context'           => 'product',
-                'wrap_class'        => 'catalog-search',
-                'input_id'          => 'catalog-search-input',
-                'autocomplete_id'   => 'catalogSearchAutocomplete',
-            )
-        );
+            get_template_part(
+                'template-parts/search',
+                'form',
+                array(
+                    'placeholder'       => 'Поиск по каталогу',
+                    'context'           => 'product',
+                    'wrap_class'        => 'catalog-search',
+                    'input_id'          => 'catalog-search-input',
+                    'autocomplete_id'   => 'catalogSearchAutocomplete',
+                )
+            );
         ?>
 
         <div class="catalog-categories">

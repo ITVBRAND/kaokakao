@@ -11,38 +11,30 @@
     <div class="hero">
         <div class="swiper hero-swiper">
             <div class="swiper-wrapper hero-swiper-wrapper">
-                <div class="swiper-slide hero-slide">
-                    <img src="<?php echo get_template_directory_uri(); ?>/assets/images/hero-1.png" alt="hero" class="hero-image">
-                </div>
-                <div class="swiper-slide hero-slide">
-                    <img src="<?php echo get_template_directory_uri(); ?>/assets/images/hero-2.png" alt="hero" class="hero-image">
-                </div>
-                <div class="swiper-slide hero-slide">
-                    <img src="<?php echo get_template_directory_uri(); ?>/assets/images/hero-1.png" alt="hero" class="hero-image">
-                </div>
+                <?php if( have_rows('repeater_slider', 'options') ): ?>
+                    <?php while( have_rows('repeater_slider', 'options') ): the_row(); ?>
+                        <div class="swiper-slide hero-slide">
+                            <img src="<?php the_sub_field('repeater_slider_img'); ?>" alt="hero" class="hero-image">
+                        </div>
+                    <?php endwhile; ?>
+                <?php endif; ?>
             </div>
             <div class="hero-pagination swiper-pagination"></div>
         </div>
         <div class="hero-content">
             <h1 class="hero-title heading-h1 black fade-up">
-                ПРОИЗВОДИМ БРЕНДИРОВАННЫЙ ШОКОЛАД<br>С 2015 года
+                <?php the_field('hero_title', 'options'); ?>
             </h1>
             <ul class="hero-list">
-                <li class="hero-item">
-                    <p class="hero-item__text subtitle black fade-up">
-                        Реализовали более 3500 проектов
-                    </p>
-                </li>
-                <li class="hero-item">
-                    <p class="hero-item__text subtitle black fade-up">
-                        Забрендировали 120 тонн шоколада
-                    </p>
-                </li>
-                <li class="hero-item">
-                    <p class="hero-item__text subtitle black fade-up">
-                        Каждый 7-й житель РФ пробовал наш шоколад
-                    </p>
-                </li>
+                <?php if( have_rows('repeater_ul', 'options') ): ?>
+                    <?php while( have_rows('repeater_ul', 'options') ): the_row(); ?>
+                        <li class="hero-item">
+                            <p class="hero-item__text subtitle black fade-up">
+                                <?php the_sub_field('repeater_li'); ?>
+                            </p>
+                        </li>
+                    <?php endwhile; ?>
+                <?php endif; ?>
             </ul>
             <button
                 type="button"
@@ -56,19 +48,19 @@
     </div>
 
     <?php
-    $hit_products = function_exists( 'wc_get_products' )
-        ? wc_get_products(
-            array(
-                'featured' => true,
-                'status'   => 'publish',
-                'limit'    => -1,
-                'orderby'  => 'menu_order',
-                'order'    => 'ASC',
+        $hit_products = function_exists( 'wc_get_products' )
+            ? wc_get_products(
+                array(
+                    'featured' => true,
+                    'status'   => 'publish',
+                    'limit'    => -1,
+                    'orderby'  => 'menu_order',
+                    'order'    => 'ASC',
+                )
             )
-        )
-        : array();
+            : array();
 
-    $shop_page_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : '';
+        $shop_page_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : '';
     ?>
     <section class="product-section section">
         <h2 class="product-section__title heading-h2 black fade-up">
@@ -142,7 +134,7 @@
         <?php endif; ?>
     </section>
 
-    <section class="section start_pack-section">
+    <!-- <section class="section start_pack-section">
         <h2 class="product-section__title heading-h2 black fade-up">
             Собери свой стартовый набор
         </h2>
@@ -184,7 +176,82 @@
                 </button>
             </div>
         </div>
-    </section>
+    </section> -->
+
+    <?php 
+// Получаем данные из ACF полей (опции)
+$pack_items = false;
+if (function_exists('get_field')) {
+    $pack_items = get_field('repeater_pack', 'option');
+}
+
+// Безопасная проверка
+if (!empty($pack_items) && is_array($pack_items) && count($pack_items) > 0):
+    
+    // Безопасная проверка первого элемента
+    $first_item = !empty($pack_items[0]) ? $pack_items[0] : null;
+    if (!empty($first_item) && !empty($first_item['pack_img'])):
+?>
+<section class="section start_pack-section">
+    <h2 class="product-section__title heading-h2 black fade-up">
+        Собери свой стартовый набор
+    </h2>
+    
+    <div class="start_pack-gallery fade-up">
+        <!-- Слайды -->
+        <?php foreach ($pack_items as $item): ?>
+            <?php if (!empty($item['pack_img'])): ?>
+                <div class="start_pack-gallery__item">
+                    <?php 
+                    $img_url = is_array($item['pack_img']) ? $item['pack_img']['url'] : $item['pack_img'];
+                    $img_title = !empty($item['pack_title']) ? $item['pack_title'] : '';
+                    ?>
+                    <img src="<?php echo esc_url($img_url); ?>" 
+                         alt="<?php echo esc_attr($img_title); ?>" 
+                         class="start_pack-gallery__item-image">
+                </div>
+            <?php endif; ?>
+        <?php endforeach; ?>
+        
+        <!-- Кнопки контроллера -->
+        <?php 
+        $has_buttons = false;
+        foreach ($pack_items as $item) {
+            if (!empty($item['pack_title'])) {
+                $has_buttons = true;
+                break;
+            }
+        }
+        if ($has_buttons):
+        ?>
+        <div class="start_pack-controller">
+            <?php foreach ($pack_items as $index => $item): ?>
+                <?php if (!empty($item['pack_title'])): ?>
+                    <button class="start_pack-controller__btn btn button green-button" 
+                            data-slide="<?php echo $index; ?>">
+                        <?php echo esc_html($item['pack_title']); ?>
+                    </button>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
+        
+        <div class="start_pack-wrap">
+            <button
+                type="button"
+                class="btn button terkot-button js-open-form"
+                data-form-source="starter-pack"
+                data-form-title="Оформить заказ"
+            >
+                Оформить заказ
+            </button>
+        </div>
+    </div>
+</section>
+<?php 
+    endif;
+endif; 
+?>
 
     <!-- <section class="section offer-section">
         <h2 class="offer-section__title heading-h2 black fade-up">
@@ -330,20 +397,20 @@
     <?php get_template_part( 'template-parts/section-cta', null, array( 'layout' => 'inline' ) ); ?>
     
     <?php
-    $blog_categories = get_terms(array(
-        'taxonomy'   => 'blog_category',
-        'hide_empty' => true,
-    ));
+        $blog_categories = get_terms(array(
+            'taxonomy'   => 'blog_category',
+            'hide_empty' => true,
+        ));
 
-    $blog_posts_query = new WP_Query(array(
-        'post_type'      => 'blog',
-        'posts_per_page' => 12,
-        'post_status'    => 'publish',
-        'orderby'        => 'date',
-        'order'          => 'DESC',
-    ));
+        $blog_posts_query = new WP_Query(array(
+            'post_type'      => 'blog',
+            'posts_per_page' => 12,
+            'post_status'    => 'publish',
+            'orderby'        => 'date',
+            'order'          => 'DESC',
+        ));
 
-    $blog_default_image = get_template_directory_uri() . '/assets/images/default_slider_img_pc.png';
+        $blog_default_image = get_template_directory_uri() . '/assets/images/default_slider_img_pc.png';
     ?>
     <section class="section case-section">
         <div class="case-wrap">
@@ -377,7 +444,11 @@
 
                     $excerpt = get_the_excerpt();
                     if (empty($excerpt)) {
-                        $excerpt = wp_trim_words(get_the_content(), 20, '...');
+                        $excerpt = get_the_content();
+                    }
+                    $excerpt = wp_strip_all_tags($excerpt);
+                    if (mb_strlen($excerpt) > 40) {
+                        $excerpt = mb_substr($excerpt, 0, 40) . '...';
                     }
 
                     $post_categories = get_the_terms(get_the_ID(), 'blog_category');

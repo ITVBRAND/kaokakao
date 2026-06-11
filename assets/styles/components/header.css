@@ -1,10 +1,31 @@
 .header {
-    padding: calc(32 / 1440 * 100vw) calc(20 / 1440 * 100vw);
+    padding: calc(24 / 1440 * 100vw) calc(20 / 1440 * 100vw);
 
     display: flex;
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
+
+    transition: background-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+}
+
+.header--fixed {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 900;
+
+    width: 100%;
+    box-sizing: border-box;
+
+    background-color: var(--clr-milk);
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.08);
+}
+
+.header-spacer {
+    display: block;
+    width: 100%;
 }
 
 .header-logo {

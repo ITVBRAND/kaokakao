@@ -296,7 +296,7 @@
                 <?php endif; ?>
                 <?php if ( $sku ) : ?>
                     <p class="product__subtitle caption gray">
-                        Модель: <?php echo esc_html( $sku ); ?>
+                        Артикул: <?php echo esc_html( $sku ); ?>
                     </p>
                 <?php endif; ?>
                 <?php if ( $header_price > 0 ) : ?>

@@ -100,6 +100,7 @@ function kaokakao_get_form_source_label( $source ) {
 		'hero'         => __( 'Главная — баннер', 'kaokakao' ),
 		'starter-pack' => __( 'Главная — стартовый набор', 'kaokakao' ),
 		'cta'          => __( 'Блок «Остались вопросы?»', 'kaokakao' ),
+		'contact'      => __( 'Страница контактов', 'kaokakao' ),
 		'product'      => __( 'Страница товара', 'kaokakao' ),
 	);
 
@@ -202,6 +203,7 @@ function kaokakao_ajax_submit_form() {
 	$agree_privacy   = ! empty( $_POST['agree_privacy'] );
 	$form_source     = isset( $_POST['form_source'] ) ? sanitize_key( wp_unslash( $_POST['form_source'] ) ) : '';
 	$product_name    = isset( $_POST['product_name'] ) ? sanitize_text_field( wp_unslash( $_POST['product_name'] ) ) : '';
+	$message         = isset( $_POST['message'] ) ? sanitize_textarea_field( wp_unslash( $_POST['message'] ) ) : '';
 
 	$errors = kaokakao_validate_form_fields( $name, $phone, $email, $agree_privacy );
 
@@ -234,6 +236,10 @@ function kaokakao_ajax_submit_form() {
 
 	if ( $product_name ) {
 		$body_lines[] = __( 'Товар:', 'kaokakao' ) . ' ' . $product_name;
+	}
+
+	if ( $message ) {
+		$body_lines[] = __( 'Сообщение:', 'kaokakao' ) . ' ' . $message;
 	}
 
 	$body_lines[] = __( 'Согласие на рассылку:', 'kaokakao' ) . ' ' . ( $agree_marketing ? __( 'Да', 'kaokakao' ) : __( 'Нет', 'kaokakao' ) );

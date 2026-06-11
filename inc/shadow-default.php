@@ -10,9 +10,74 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Hide default admin menus for non-administrators.
+ * Role slug for site owners (capabilities mirror administrator).
+ */
+define( 'KAOKAKAO_SITE_OWNER_ROLE', 'site_owner' );
+
+/**
+ * Register "Владелец сайта" role based on administrator capabilities.
+ */
+function kaokakao_register_site_owner_role() {
+	$admin_role = get_role( 'administrator' );
+	if ( ! $admin_role ) {
+		return;
+	}
+
+	if ( get_role( KAOKAKAO_SITE_OWNER_ROLE ) ) {
+		return;
+	}
+
+	add_role(
+		KAOKAKAO_SITE_OWNER_ROLE,
+		__( 'Владелец сайта', 'kaokakao' ),
+		$admin_role->capabilities
+	);
+}
+add_action( 'init', 'kaokakao_register_site_owner_role' );
+
+/**
+ * Whether the current user has the site owner role.
+ *
+ * @return bool
+ */
+function kaokakao_is_site_owner() {
+	$user = wp_get_current_user();
+
+	return $user instanceof WP_User
+		&& in_array( KAOKAKAO_SITE_OWNER_ROLE, (array) $user->roles, true );
+}
+
+/**
+ * Admin menu pages hidden from site owners.
+ *
+ * @return string[]
+ */
+function kaokakao_get_site_owner_hidden_menu_pages() {
+	return array(
+		'edit.php',                              // Записи.
+		'upload.php',                            // Медиафайлы.
+		'edit-comments.php',                     // Комментарии.
+		'themes.php',                            // Внешний вид.
+		'plugins.php',                           // Плагины.
+		'users.php',                             // Пользователи.
+		'tools.php',                             // Инструменты.
+		'edit.php?post_type=acf-field-group',    // ACF (5+).
+		'acf',                                   // ACF (legacy top-level menu).
+	);
+}
+
+/**
+ * Hide selected admin menus for site owners; trim menus for other non-admins.
  */
 function kaokakao_remove_admin_menus() {
+	if ( kaokakao_is_site_owner() ) {
+		foreach ( kaokakao_get_site_owner_hidden_menu_pages() as $menu_slug ) {
+			remove_menu_page( $menu_slug );
+		}
+
+		return;
+	}
+
 	if ( current_user_can( 'manage_options' ) ) {
 		return;
 	}
@@ -22,7 +87,7 @@ function kaokakao_remove_admin_menus() {
 	remove_menu_page( 'edit-comments.php' );
 	remove_menu_page( 'themes.php' );
 }
-add_action( 'admin_menu', 'kaokakao_remove_admin_menus' );
+add_action( 'admin_menu', 'kaokakao_remove_admin_menus', 999 );
 
 /**
  * Storefront pages with custom theme templates.

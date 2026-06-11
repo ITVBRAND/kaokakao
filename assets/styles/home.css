@@ -26,13 +26,13 @@
     content: '';
 
     position: absolute;
-    top: 0;
-    left: 0;
+    top: -1px;
+    left: -1px;
 
     display: block;
 
-    width: 100%;
-    height: 100%;
+    width: 101%;
+    height: 101%;
 
     background: no-repeat url('../images/hero_mask.svg') center / cover;
 

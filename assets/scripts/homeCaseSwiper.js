@@ -6,8 +6,6 @@ if (caseSwiperEl) {
     const enableLoop = caseSlides.length > 3;
 
     const caseSwiper = new Swiper(caseSwiperEl, {
-        slidesPerView: 3,
-        spaceBetween: 20,
         loop: enableLoop,
 
         autoplay: {

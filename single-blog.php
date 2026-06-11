@@ -7,9 +7,12 @@
 <?php get_header(); ?>
 <main class="blog-single-page">
     <div class="container">
-        <article class="blog-single">
             <?php
-            while (have_posts()) : the_post();
+            while ( have_posts() ) :
+                the_post();
+                ?>
+        <article id="post-<?php the_ID(); ?>" <?php post_class( 'blog-single' ); ?>>
+                <?php
                 // Получаем миниатюру
                 $thumbnail_url = get_the_post_thumbnail_url(get_the_ID(), 'full');
                 
@@ -74,9 +77,8 @@
                     <?php endif; ?>
                 </nav>
                 <?php endif; ?>
-                
-            <?php endwhile; ?>
         </article>
+            <?php endwhile; ?>
         
         <div class="blog-single__back">
             <a href="<?php echo esc_url(get_post_type_archive_link('blog')); ?>" class="blog-single__back-link">

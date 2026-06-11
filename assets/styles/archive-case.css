@@ -34,8 +34,8 @@
 .case-list {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    row-gap: 20px;
-    column-gap: 40px;
+    row-gap: 40px;
+    column-gap: 20px;
 }
 
 .case-item {
@@ -100,4 +100,12 @@
 
 #sw-app-26bcfbe489ebb4460319b43bcd10f6de .sw-app-body {
     width: 100% !important;
+}
+
+@media screen and (max-width: 768px) {
+
+    .case-list {
+        grid-template-columns: 1fr;
+    }
+    
 }

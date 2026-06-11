@@ -16,11 +16,13 @@
     <div class="case-header">
         <h1 class="case-header__title heading-h1 fade-up black">
             <?php
-                if (is_tax('blog_category')) {
-                    single_term_title('Категория: ');
-                } else {
-                    echo 'Блог';
-                }
+            if ( is_tax( 'blog_category' ) ) {
+                echo esc_html( single_term_title( '', false ) );
+            } elseif ( is_post_type_archive( 'blog' ) ) {
+                post_type_archive_title();
+            } else {
+                esc_html_e( 'Блог', 'kaokakao' );
+            }
             ?>
         </h1>
 
@@ -57,10 +59,13 @@
                     $thumbnail_url = get_template_directory_uri() . '/assets/images/default_slider_img_pc.png';
                 }
                 
-                // Получаем excerpt или обрезаем content
                 $excerpt = get_the_excerpt();
                 if (empty($excerpt)) {
-                    $excerpt = wp_trim_words(get_the_content(), 20, '...');
+                    $excerpt = get_the_content();
+                }
+                $excerpt = wp_strip_all_tags($excerpt);
+                if (mb_strlen($excerpt) > 60) {
+                    $excerpt = mb_substr($excerpt, 0, 60) . '...';
                 }
                 
                 // Получаем категории

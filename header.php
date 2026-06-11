@@ -114,16 +114,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</button>
 		</div>
 		<div class="burger-content">
+
 			<?php
-			get_template_part(
-				'template-parts/search',
-				'form',
-				array(
-					'placeholder' => __( 'Поиск', 'kaokakao' ),
-					'context'     => 'site',
-				)
-			);
+				get_template_part(
+					'template-parts/search',
+					'form',
+					array(
+						'placeholder'       => 'Поиск по каталогу',
+						'context'           => 'product',
+						'wrap_class'        => 'catalog-search',
+						'input_id'          => 'catalog-search-input',
+						'autocomplete_id'   => 'catalogSearchAutocomplete',
+					)
+				);
 			?>
+
 			<nav class="burger-nav">
 				<?php if ( kaokakao_acf_available() && have_rows( 'repeater_menu', 'options' ) ) : ?>
 					<?php while ( have_rows( 'repeater_menu', 'options' ) ) : the_row(); ?>
